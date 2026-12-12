@@ -1,349 +1,425 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secret Santa</title>
-<style>
-  :root {
-    --red: #b3202a;
-    --green: #1c6b3c;
-    --paper: #fffdf6;
-    --ink: #2a2320;
-    --muted: #8a7f77;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    color: var(--ink);
-    background:
-      radial-gradient(circle at 15% 20%, rgba(179,32,42,.08), transparent 40%),
-      radial-gradient(circle at 85% 80%, rgba(28,107,60,.10), transparent 40%),
-      var(--paper);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-  }
-  .card {
-    background: var(--paper);
-    border: 1px solid #e6dccb;
-    border-radius: 14px;
-    box-shadow: 0 10px 30px rgba(42,35,32,.12);
-    max-width: 520px;
-    width: 100%;
-    padding: 32px;
-    text-align: center;
-  }
-  h1 {
-    margin: 0 0 4px;
-    font-size: 2rem;
-    color: var(--red);
-  }
-  h1 .accent { color: var(--green); }
-  .subtitle { margin: 0 0 24px; color: var(--muted); font-style: italic; }
-  textarea {
-    width: 100%;
-    min-height: 160px;
-    padding: 12px;
-    font-family: inherit;
-    font-size: 1rem;
-    border: 1px solid #d8cbb8;
-    border-radius: 8px;
-    background: #fffef9;
-    resize: vertical;
-  }
-  textarea:focus { outline: 2px solid var(--red); }
-  button {
-    font-family: inherit;
-    font-size: 1rem;
-    padding: 10px 22px;
-    border: none;
-    border-radius: 999px;
-    background: var(--red);
-    color: #fff;
-    cursor: pointer;
-    margin-top: 12px;
-  }
-  button:hover { filter: brightness(1.1); }
-  button.ghost {
-    background: transparent;
-    color: var(--red);
-    border: 1px solid var(--red);
-  }
-  .error { color: var(--red); margin-top: 10px; min-height: 1.2em; }
-  .linkbox {
-    margin-top: 20px;
-    word-break: break-all;
-    background: #f6f1e6;
-    border: 1px dashed #c9b998;
-    border-radius: 8px;
-    padding: 12px;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 0.8rem;
-    color: #5a4f45;
-  }
-  .hint { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
-  .people { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
-  .people button {
-    margin: 0;
-    background: #fff;
-    color: var(--ink);
-    border: 1px solid #d8cbb8;
-    padding: 8px 16px;
-  }
-  .people button:hover { border-color: var(--green); color: var(--green); filter: none; }
-  .reveal-card {
-    margin: 24px auto 8px;
-    width: 200px;
-    height: 260px;
-    perspective: 800px;
-    cursor: pointer;
-  }
-  .reveal-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform .6s;
-  }
-  .reveal-card.flipped .reveal-inner { transform: rotateY(180deg); }
-  .face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .face.front {
-    background: repeating-linear-gradient(135deg, var(--red) 0 12px, #9c1a23 12px 24px);
-    color: #fff;
-    font-size: 3rem;
-  }
-  .face.back {
-    background: #fff;
-    border: 2px solid var(--green);
-    transform: rotateY(180deg);
-  }
-  .face.back .to { color: var(--muted); font-size: 0.85rem; }
-  .face.back .name { font-size: 1.6rem; font-weight: bold; color: var(--green); margin-top: 8px; }
-  .hidden { display: none !important; }
-  .snowman { font-size: 2.4rem; margin-bottom: 8px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Santa</title>
+    <style>
+        :root {
+            --red: #b3202a;
+            --green: #1c6b3c;
+            --paper: #fffdf6;
+            --ink: #2a2320;
+            --muted: #8a7f77;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 20%, rgba(179, 32, 42, .08), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(28, 107, 60, .10), transparent 40%),
+                var(--paper);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--paper);
+            border: 1px solid #e6dccb;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(42, 35, 32, .12);
+            max-width: 520px;
+            width: 100%;
+            padding: 32px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 2rem;
+            color: var(--red);
+        }
+
+        h1 .accent {
+            color: var(--green);
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 160px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            border: 1px solid #d8cbb8;
+            border-radius: 8px;
+            background: #fffef9;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--red);
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 999px;
+            background: var(--red);
+            color: #fff;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .error {
+            color: var(--red);
+            margin-top: 10px;
+            min-height: 1.2em;
+        }
+
+        .linkbox {
+            margin-top: 20px;
+            word-break: break-all;
+            background: #f6f1e6;
+            border: 1px dashed #c9b998;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            color: #5a4f45;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 14px;
+        }
+
+        .people {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .people button {
+            margin: 0;
+            background: #fff;
+            color: var(--ink);
+            border: 1px solid #d8cbb8;
+            padding: 8px 16px;
+        }
+
+        .people button:hover {
+            border-color: var(--green);
+            color: var(--green);
+            filter: none;
+        }
+
+        .reveal-card {
+            margin: 24px auto 8px;
+            width: 200px;
+            height: 260px;
+            perspective: 800px;
+            cursor: pointer;
+        }
+
+        .reveal-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform .6s;
+        }
+
+        .reveal-card.flipped .reveal-inner {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .face.front {
+            background: repeating-linear-gradient(135deg, var(--red) 0 12px, #9c1a23 12px 24px);
+            color: #fff;
+            font-size: 3rem;
+        }
+
+        .face.back {
+            background: #fff;
+            border: 2px solid var(--green);
+            transform: rotateY(180deg);
+        }
+
+        .face.back .to {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .face.back .name {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--green);
+            margin-top: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .snowman {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+        }
+    </style>
 </head>
+
 <body>
-<div class="card" id="app">
+    <div class="card" id="app">
 
-  <!-- Screen: create -->
-  <div id="screen-create">
-    <h1>Secret <span class="accent">Santa</span> 🎄</h1>
-    <p class="subtitle">One link, no accounts, no servers.</p>
-    <p class="subtitle" style="margin-top:-16px">Type one name per line, then create the draw.</p>
-    <textarea id="names" placeholder="Alice&#10;Bob&#10;Carol&#10;Dave"></textarea>
-    <div class="error" id="create-error"></div>
-    <button id="btn-create">Create the draw 🎁</button>
-    <div id="result" class="hidden">
-      <div class="linkbox" id="link"></div>
-      <button id="btn-copy">Copy link</button>
-      <button class="ghost" id="btn-redo">Shuffle again</button>
-      <p class="hint">Send this link to everyone. The link holds the whole draw, so keep the names secret and only share the link itself.</p>
-    </div>
-  </div>
-
-  <!-- Screen: who is it -->
-  <div id="screen-who" class="hidden">
-    <div class="snowman">⛄</div>
-    <h1>Who are <span class="accent">you</span>?</h1>
-    <p class="subtitle">Pick your name to see your Santa.</p>
-    <div class="people" id="people"></div>
-  </div>
-
-  <!-- Screen: reveal -->
-  <div id="screen-reveal" class="hidden">
-    <div class="snowman">🎅</div>
-    <h1>Ho ho <span class="accent">ho!</span></h1>
-    <p class="subtitle" id="reveal-title">Tap the card to reveal your person.</p>
-    <div class="reveal-card" id="reveal-card">
-      <div class="reveal-inner">
-        <div class="face front">🎁</div>
-        <div class="face back">
-          <div class="to">You give a gift to</div>
-          <div class="name" id="receiver"></div>
+        <!-- Screen: create -->
+        <div id="screen-create">
+            <h1>Secret <span class="accent">Santa</span> 🎄</h1>
+            <p class="subtitle">One link, no accounts, no servers.</p>
+            <p class="subtitle" style="margin-top:-16px">Type one name per line, then create the draw.</p>
+            <textarea id="names" placeholder="Insert names here..."></textarea>
+            <div class="error" id="create-error"></div>
+            <button id="btn-create">Create the draw 🎁</button>
+            <div id="result" class="hidden">
+                <div class="linkbox" id="link"></div>
+                <button id="btn-copy">Copy link</button>
+                <button class="ghost" id="btn-redo">Shuffle again</button>
+                <p class="hint">Send this link to everyone. The link holds the whole draw, so keep the names secret and
+                    only share the link itself.</p>
+            </div>
         </div>
-      </div>
+
+        <!-- Screen: who is it -->
+        <div id="screen-who" class="hidden">
+            <div class="snowman">⛄</div>
+            <h1>Who are <span class="accent">you</span>?</h1>
+            <p class="subtitle">Pick your name to see your Santa.</p>
+            <div class="people" id="people"></div>
+        </div>
+
+        <!-- Screen: reveal -->
+        <div id="screen-reveal" class="hidden">
+            <div class="snowman">🎅</div>
+            <h1>Ho ho <span class="accent">ho!</span></h1>
+            <p class="subtitle" id="reveal-title">Tap the card to reveal your person.</p>
+            <div class="reveal-card" id="reveal-card">
+                <div class="reveal-inner">
+                    <div class="face front">🎁</div>
+                    <div class="face back">
+                        <div class="to">You give a gift to</div>
+                        <div class="name" id="receiver"></div>
+                    </div>
+                </div>
+            </div>
+            <button class="ghost" id="btn-again">I am someone else</button>
+        </div>
+
     </div>
-    <button class="ghost" id="btn-again">I am someone else</button>
-  </div>
 
-</div>
+    <script>
+        (function () {
+            "use strict";
 
-<script>
-(function () {
-  "use strict";
+            // ---------- helpers ----------
 
-  // ---------- helpers ----------
+            function b64urlEncode(str) {
+                var bytes = new TextEncoder().encode(str);
+                var bin = "";
+                for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            }
 
-  function b64urlEncode(str) {
-    var bytes = new TextEncoder().encode(str);
-    var bin = "";
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
+            function b64urlDecode(str) {
+                str = str.replace(/-/g, "+").replace(/_/g, "/");
+                while (str.length % 4) str += "=";
+                var bin = atob(str);
+                var bytes = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return new TextDecoder().decode(bytes);
+            }
 
-  function b64urlDecode(str) {
-    str = str.replace(/-/g, "+").replace(/_/g, "/");
-    while (str.length % 4) str += "=";
-    var bin = atob(str);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
+            // Random integer in [0, max) from crypto randomness.
+            function randInt(max) {
+                var x = new Uint32Array(1);
+                do {
+                    crypto.getRandomValues(x);
+                } while (x[0] >= Math.floor(0x100000000 / max) * max); // reject biased values
+                return x[0] % max;
+            }
 
-  // Random integer in [0, max) from crypto randomness.
-  function randInt(max) {
-    var x = new Uint32Array(1);
-    do {
-      crypto.getRandomValues(x);
-    } while (x[0] >= Math.floor(0x100000000 / max) * max); // reject biased values
-    return x[0] % max;
-  }
+            // Fisher-Yates shuffle with crypto randomness.
+            function shuffle(arr) {
+                for (var i = arr.length - 1; i > 0; i--) {
+                    var j = randInt(i + 1);
+                    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+                }
+                return arr;
+            }
 
-  // Fisher-Yates shuffle with crypto randomness.
-  function shuffle(arr) {
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = randInt(i + 1);
-      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-    }
-    return arr;
-  }
+            // Assign a receiver to every giver. Nobody gives to themselves.
+            // Returns receivers[i] = index of the receiver of giver i.
+            function drawReceivers(count) {
+                while (true) {
+                    var r = shuffle(Array.from({length: count}, function (_, i) {return i;}));
+                    var ok = true;
+                    for (var i = 0; i < count; i++) {
+                        if (r[i] === i) {ok = false; break;} // fixed point: someone gives to themselves
+                    }
+                    if (ok) return r;
+                }
+            }
 
-  // Assign a receiver to every giver. Nobody gives to themselves.
-  // Returns receivers[i] = index of the receiver of giver i.
-  function drawReceivers(count) {
-    while (true) {
-      var r = shuffle(Array.from({ length: count }, function (_, i) { return i; }));
-      var ok = true;
-      for (var i = 0; i < count; i++) {
-        if (r[i] === i) { ok = false; break; } // fixed point: someone gives to themselves
-      }
-      if (ok) return r;
-    }
-  }
+            // ---------- state in the URL ----------
 
-  // ---------- state in the URL ----------
+            function buildLink(names, receivers) {
+                var state = {n: names, o: receivers};
+                return location.origin + location.pathname + "#s=" + b64urlEncode(JSON.stringify(state));
+            }
 
-  function buildLink(names, receivers) {
-    var state = { n: names, o: receivers };
-    return location.origin + location.pathname + "#s=" + b64urlEncode(JSON.stringify(state));
-  }
+            function readState() {
+                var m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/);
+                if (!m) return null;
+                try {
+                    var state = JSON.parse(b64urlDecode(m[1]));
+                    if (!Array.isArray(state.n) || !Array.isArray(state.o)) return null;
+                    if (state.n.length !== state.o.length || state.n.length < 2) return null;
+                    for (var i = 0; i < state.o.length; i++) {
+                        if (typeof state.n[i] !== "string" || state.o[i] < 0 || state.o[i] >= state.n.length) return null;
+                    }
+                    return state;
+                } catch (e) {
+                    return null;
+                }
+            }
 
-  function readState() {
-    var m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/);
-    if (!m) return null;
-    try {
-      var state = JSON.parse(b64urlDecode(m[1]));
-      if (!Array.isArray(state.n) || !Array.isArray(state.o)) return null;
-      if (state.n.length !== state.o.length || state.n.length < 2) return null;
-      for (var i = 0; i < state.o.length; i++) {
-        if (typeof state.n[i] !== "string" || state.o[i] < 0 || state.o[i] >= state.n.length) return null;
-      }
-      return state;
-    } catch (e) {
-      return null;
-    }
-  }
+            // ---------- screens ----------
 
-  // ---------- screens ----------
+            function show(id) {
+                ["screen-create", "screen-who", "screen-reveal"].forEach(function (s) {
+                    document.getElementById(s).classList.toggle("hidden", s !== id);
+                });
+            }
 
-  function show(id) {
-    ["screen-create", "screen-who", "screen-reveal"].forEach(function (s) {
-      document.getElementById(s).classList.toggle("hidden", s !== id);
-    });
-  }
+            // ---------- create flow ----------
 
-  // ---------- create flow ----------
+            var currentNames = null;
 
-  var currentNames = null;
+            function createDraw() {
+                var err = document.getElementById("create-error");
+                err.textContent = "";
 
-  function createDraw() {
-    var err = document.getElementById("create-error");
-    err.textContent = "";
+                var names = document.getElementById("names").value
+                    .split("\n")
+                    .map(function (s) {return s.trim();})
+                    .filter(function (s) {return s.length > 0;});
 
-    var names = document.getElementById("names").value
-      .split("\n")
-      .map(function (s) { return s.trim(); })
-      .filter(function (s) { return s.length > 0; });
+                if (names.length < 2) {
+                    err.textContent = "Type at least 2 names.";
+                    return;
+                }
+                var dupes = names.filter(function (n, i) {return names.indexOf(n) !== i;});
+                if (dupes.length) {
+                    err.textContent = "Duplicate names: " + dupes.join(", ");
+                    return;
+                }
 
-    if (names.length < 2) {
-      err.textContent = "Type at least 2 names.";
-      return;
-    }
-    var dupes = names.filter(function (n, i) { return names.indexOf(n) !== i; });
-    if (dupes.length) {
-      err.textContent = "Duplicate names: " + dupes.join(", ");
-      return;
-    }
+                currentNames = names;
+                publish(drawReceivers(names.length));
+            }
 
-    currentNames = names;
-    publish(drawReceivers(names.length));
-  }
+            function publish(receivers) {
+                var link = buildLink(currentNames, receivers);
+                document.getElementById("link").textContent = link;
+                document.getElementById("result").classList.remove("hidden");
+                document.getElementById("btn-copy").onclick = function () {
+                    navigator.clipboard.writeText(link).then(function () {
+                        document.getElementById("btn-copy").textContent = "Copied! ✅";
+                        setTimeout(function () {document.getElementById("btn-copy").textContent = "Copy link";}, 1500);
+                    });
+                };
+                document.getElementById("btn-redo").onclick = function () {publish(drawReceivers(currentNames.length));};
+            }
 
-  function publish(receivers) {
-    var link = buildLink(currentNames, receivers);
-    document.getElementById("link").textContent = link;
-    document.getElementById("result").classList.remove("hidden");
-    document.getElementById("btn-copy").onclick = function () {
-      navigator.clipboard.writeText(link).then(function () {
-        document.getElementById("btn-copy").textContent = "Copied! ✅";
-        setTimeout(function () { document.getElementById("btn-copy").textContent = "Copy link"; }, 1500);
-      });
-    };
-    document.getElementById("btn-redo").onclick = function () { publish(drawReceivers(currentNames.length)); };
-  }
+            // ---------- open flow ----------
 
-  // ---------- open flow ----------
+            function askWho(state) {
+                show("screen-who");
+                var box = document.getElementById("people");
+                box.textContent = "";
+                state.n.forEach(function (name) {
+                    var b = document.createElement("button");
+                    b.textContent = name;
+                    b.onclick = function () {reveal(state, name);};
+                    box.appendChild(b);
+                });
+            }
 
-  function askWho(state) {
-    show("screen-who");
-    var box = document.getElementById("people");
-    box.textContent = "";
-    state.n.forEach(function (name) {
-      var b = document.createElement("button");
-      b.textContent = name;
-      b.onclick = function () { reveal(state, name); };
-      box.appendChild(b);
-    });
-  }
+            function reveal(state, giver) {
+                var i = state.n.indexOf(giver);
+                var receiver = state.n[state.o[i]];
+                show("screen-reveal");
+                document.getElementById("receiver").textContent = receiver;
+                var card = document.getElementById("reveal-card");
+                card.classList.remove("flipped");
+                card.onclick = function () {card.classList.add("flipped");};
+                document.getElementById("reveal-title").textContent = giver + ", tap the card to reveal your person.";
+                document.getElementById("btn-again").onclick = function () {askWho(state);};
+            }
 
-  function reveal(state, giver) {
-    var i = state.n.indexOf(giver);
-    var receiver = state.n[state.o[i]];
-    show("screen-reveal");
-    document.getElementById("receiver").textContent = receiver;
-    var card = document.getElementById("reveal-card");
-    card.classList.remove("flipped");
-    card.onclick = function () { card.classList.add("flipped"); };
-    document.getElementById("reveal-title").textContent = giver + ", tap the card to reveal your person.";
-    document.getElementById("btn-again").onclick = function () { askWho(state); };
-  }
+            // ---------- boot ----------
 
-  // ---------- boot ----------
+            document.getElementById("btn-create").onclick = createDraw;
 
-  document.getElementById("btn-create").onclick = createDraw;
-
-  var state = readState();
-  if (state) {
-    askWho(state);
-  } else {
-    show("screen-create");
-  }
-})();
-</script>
+            var state = readState();
+            if (state) {
+                askWho(state);
+            } else {
+                show("screen-create");
+            }
+        })();
+    </script>
 </body>
+
 </html>
