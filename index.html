@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secret Santa</title>
+    <title>Père Noël secret</title>
     <style>
         :root {
             --red: #b3202a;
@@ -122,6 +122,74 @@
             margin-top: 14px;
         }
 
+        .excl {
+            margin-top: 14px;
+            text-align: left;
+        }
+
+        .excl-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .excl-row select {
+            font-family: inherit;
+            font-size: 0.9rem;
+            padding: 6px 8px;
+            border: 1px solid #d8cbb8;
+            border-radius: 8px;
+            background: #fffef9;
+            color: var(--ink);
+            max-width: 40%;
+        }
+
+        .excl-row button {
+            margin: 0;
+            padding: 6px 14px;
+            font-size: 0.9rem;
+        }
+
+        .excl-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .excl-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f6f1e6;
+            border: 1px dashed #c9b998;
+            border-radius: 999px;
+            padding: 4px 6px 4px 12px;
+            font-size: 0.85rem;
+        }
+
+        .excl-chip button {
+            margin: 0;
+            padding: 2px 8px;
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .excl-chip button:hover {
+            color: var(--red);
+            filter: none;
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: default;
+        }
+
         .people {
             display: flex;
             flex-wrap: wrap;
@@ -216,44 +284,53 @@
 
         <!-- Screen: create -->
         <div id="screen-create">
-            <h1>Secret <span class="accent">Santa</span> 🎄</h1>
-            <p class="subtitle">One link, no accounts, no servers.</p>
-            <p class="subtitle" style="margin-top:-16px">Type one name per line, then create the draw.</p>
-            <textarea id="names" placeholder="Insert names here..."></textarea>
+            <h1>Père <span class="accent">Noël</span> secret 🎄</h1>
+            <p class="subtitle">Un seul lien, pas de compte, pas de serveur.</p>
+            <p class="subtitle" style="margin-top:-16px">Tapez un nom par ligne, puis créez le tirage.</p>
+            <textarea id="names" placeholder="Entrez les noms ici…"></textarea>
+            <div class="excl">
+                <p class="hint" style="margin-top:0">Optionnel : empêchez quelqu'un de tirer une personne précise (ex. : couples).</p>
+                <div class="excl-row">
+                    <select id="excl-a"></select>
+                    <span>ne doit pas donner à</span>
+                    <select id="excl-b"></select>
+                    <button class="ghost" id="btn-excl-add" type="button">Ajouter</button>
+                </div>
+                <div class="excl-list" id="excl-list"></div>
+            </div>
             <div class="error" id="create-error"></div>
-            <button id="btn-create">Create the draw 🎁</button>
+            <button id="btn-create">Créer le tirage 🎁</button>
             <div id="result" class="hidden">
                 <div class="linkbox" id="link"></div>
-                <button id="btn-copy">Copy link</button>
-                <button class="ghost" id="btn-redo">Shuffle again</button>
-                <p class="hint">Send this link to everyone. The link holds the whole draw, so keep the names secret and
-                    only share the link itself.</p>
+                <button id="btn-copy">Copier le lien</button>
+                <button class="ghost" id="btn-redo">Relancer</button>
+                <p class="hint">Envoyez ce lien à tout le monde. Le lien contient tout le tirage. Gardez les noms secrets et partagez uniquement le lien.</p>
             </div>
         </div>
 
         <!-- Screen: who is it -->
         <div id="screen-who" class="hidden">
             <div class="snowman">⛄</div>
-            <h1>Who are <span class="accent">you</span>?</h1>
-            <p class="subtitle">Pick your name to see your Santa.</p>
+            <h1>Qui êtes-<span class="accent">vous</span>&nbsp;?</h1>
+            <p class="subtitle">Choisissez votre nom pour découvrir votre destinataire.</p>
             <div class="people" id="people"></div>
         </div>
 
         <!-- Screen: reveal -->
         <div id="screen-reveal" class="hidden">
             <div class="snowman">🎅</div>
-            <h1>Ho ho <span class="accent">ho!</span></h1>
-            <p class="subtitle" id="reveal-title">Tap the card to reveal your person.</p>
+            <h1>Ho ho <span class="accent">ho&nbsp;!</span></h1>
+            <p class="subtitle" id="reveal-title">Touchez la carte pour découvrir votre destinataire.</p>
             <div class="reveal-card" id="reveal-card">
                 <div class="reveal-inner">
                     <div class="face front">🎁</div>
                     <div class="face back">
-                        <div class="to">You give a gift to</div>
+                        <div class="to">Vous offrez un cadeau à</div>
                         <div class="name" id="receiver"></div>
                     </div>
                 </div>
             </div>
-            <button class="ghost" id="btn-again">I am someone else</button>
+            <button class="ghost" id="btn-again">Je suis quelqu'un d'autre</button>
         </div>
 
     </div>
@@ -298,17 +375,46 @@
                 return arr;
             }
 
-            // Assign a receiver to every giver. Nobody gives to themselves.
-            // Returns receivers[i] = index of the receiver of giver i.
-            function drawReceivers(count) {
-                while (true) {
-                    var r = shuffle(Array.from({length: count}, function (_, i) {return i;}));
-                    var ok = true;
-                    for (var i = 0; i < count; i++) {
-                        if (r[i] === i) {ok = false; break;} // fixed point: someone gives to themselves
+            // Assign a receiver to every giver. Nobody gives to themselves and
+            // every giver avoids the receivers they are linked away from.
+            // forbidden[g][r] is true when giver g must not give to receiver r.
+            // Returns receivers[i] = index of the receiver of giver i,
+            // or null when no valid draw exists.
+            function drawReceivers(count, forbidden) {
+                var order = shuffle(Array.from({length: count}, function (_, i) {return i;}));
+                var result = new Array(count);
+                var used = new Array(count).fill(false);
+                var budget = {v: 200000}; // backtracking node cap, so impossible setups end fast
+
+                function assign(k) {
+                    if (k === count) return true;
+                    if (budget.v-- <= 0) return false;
+                    var g = order[k];
+                    var candidates = [];
+                    for (var r = 0; r < count; r++) {
+                        if (!used[r] && r !== g && !forbidden[g][r]) candidates.push(r);
                     }
-                    if (ok) return r;
+                    shuffle(candidates);
+                    for (var c = 0; c < candidates.length; c++) {
+                        used[candidates[c]] = true;
+                        result[g] = candidates[c];
+                        if (assign(k + 1)) return true;
+                        used[candidates[c]] = false;
+                    }
+                    return false;
                 }
+
+                return assign(0) ? result : null;
+            }
+
+            // A feasible but tightly constrained setup can exhaust the node
+            // budget on one run, so retry with fresh random orders first.
+            function drawWithRetry(count, forbidden, attempts) {
+                for (var i = 0; i < attempts; i++) {
+                    var r = drawReceivers(count, forbidden);
+                    if (r) return r;
+                }
+                return null;
             }
 
             // ---------- state in the URL ----------
@@ -345,28 +451,124 @@
             // ---------- create flow ----------
 
             var currentNames = null;
+            var currentForbidden = null; // currentForbidden[g][r] = true when g must not draw r
+
+            function typedNames() {
+                return document.getElementById("names").value
+                    .split("\n")
+                    .map(function (s) {return s.trim();})
+                    .filter(function (s) {return s.length > 0;});
+            }
+
+            // Build forbidden[g][r] = true when giver g must not draw receiver r.
+            function forbiddenFrom(count, pairs) {
+                var f = Array.from({length: count}, function () {
+                    return new Array(count).fill(false);
+                });
+                pairs.forEach(function (p) {f[p[0]][p[1]] = true;});
+                return f;
+            }
+
+            // ---------- exclusions editor ----------
+
+            var exclusions = []; // [[giverName, receiverName], ...] as typed names
+            var selA = document.getElementById("excl-a");
+            var selB = document.getElementById("excl-b");
+
+            // Keep the dropdowns and the link list in sync with the typed names.
+            function syncExclUI() {
+                var names = typedNames();
+
+                // Drop links that point to a name that no longer exists.
+                exclusions = exclusions.filter(function (p) {
+                    return names.indexOf(p[0]) !== -1 && names.indexOf(p[1]) !== -1;
+                });
+
+                [selA, selB].forEach(function (sel) {
+                    var prev = sel.value;
+                    sel.textContent = "";
+                    names.forEach(function (name) {
+                        var o = document.createElement("option");
+                        o.value = name;
+                        o.textContent = name;
+                        sel.appendChild(o);
+                    });
+                    sel.value = names.indexOf(prev) !== -1 ? prev : (names[0] || "");
+                });
+
+                // Keep two distinct names selected, so Add works on the first click.
+                if (names.length >= 2 && selA.value === selB.value) {
+                    selB.value = names[0] === selA.value ? names[1] : names[0];
+                }
+
+                document.getElementById("btn-excl-add").disabled = names.length < 2;
+                renderExclusions();
+            }
+
+            function renderExclusions() {
+                var box = document.getElementById("excl-list");
+                box.textContent = "";
+                exclusions.forEach(function (p, i) {
+                    var chip = document.createElement("span");
+                    chip.className = "excl-chip";
+                    chip.textContent = p[0] + " ✕ " + p[1];
+                    var rm = document.createElement("button");
+                    rm.type = "button";
+                    rm.title = "Retirer ce lien";
+                    rm.textContent = "✕";
+                    rm.onclick = function () {
+                        exclusions.splice(i, 1);
+                        renderExclusions();
+                    };
+                    chip.appendChild(rm);
+                    box.appendChild(chip);
+                });
+            }
+
+            function addExclusion() {
+                var a = selA.value;
+                var b = selB.value;
+                if (!a || !b || a === b) return;
+                var dup = exclusions.some(function (p) {return p[0] === a && p[1] === b;});
+                if (dup) return;
+                exclusions.push([a, b]);
+                renderExclusions();
+            }
 
             function createDraw() {
                 var err = document.getElementById("create-error");
                 err.textContent = "";
 
-                var names = document.getElementById("names").value
-                    .split("\n")
-                    .map(function (s) {return s.trim();})
-                    .filter(function (s) {return s.length > 0;});
-
+                var names = typedNames();
                 if (names.length < 2) {
-                    err.textContent = "Type at least 2 names.";
+                    err.textContent = "Tapez au moins 2 noms.";
                     return;
                 }
                 var dupes = names.filter(function (n, i) {return names.indexOf(n) !== i;});
                 if (dupes.length) {
-                    err.textContent = "Duplicate names: " + dupes.join(", ");
+                    err.textContent = "Noms en double : " + dupes.join(", ");
+                    return;
+                }
+
+                // Turn the typed links into a forbidden matrix. syncExclUI already
+                // dropped stale ones, but stay safe if names changed since.
+                var byIndex = Object.create(null);
+                names.forEach(function (n, i) {byIndex[n] = i;});
+                var pairs = exclusions
+                    .filter(function (p) {
+                        return byIndex[p[0]] !== undefined && byIndex[p[1]] !== undefined && p[0] !== p[1];
+                    })
+                    .map(function (p) {return [byIndex[p[0]], byIndex[p[1]]];});
+                currentForbidden = forbiddenFrom(names.length, pairs);
+
+                var receivers = drawWithRetry(names.length, currentForbidden, 5);
+                if (!receivers) {
+                    err.textContent = "Ces liens rendent tout tirage impossible. Retirez des liens ou ajoutez des noms.";
                     return;
                 }
 
                 currentNames = names;
-                publish(drawReceivers(names.length));
+                publish(receivers);
             }
 
             function publish(receivers) {
@@ -375,11 +577,19 @@
                 document.getElementById("result").classList.remove("hidden");
                 document.getElementById("btn-copy").onclick = function () {
                     navigator.clipboard.writeText(link).then(function () {
-                        document.getElementById("btn-copy").textContent = "Copied! ✅";
-                        setTimeout(function () {document.getElementById("btn-copy").textContent = "Copy link";}, 1500);
+                        document.getElementById("btn-copy").textContent = "Copié\u00a0! ✅";
+                        setTimeout(function () {document.getElementById("btn-copy").textContent = "Copier le lien";}, 1500);
                     });
                 };
-                document.getElementById("btn-redo").onclick = function () {publish(drawReceivers(currentNames.length));};
+                document.getElementById("btn-redo").onclick = function () {
+                    var again = drawWithRetry(currentNames.length, currentForbidden, 5);
+                    if (!again) {
+                        document.getElementById("create-error").textContent =
+                            "La relance a échoué. Le lien affiché reste valide.";
+                        return;
+                    }
+                    publish(again);
+                };
             }
 
             // ---------- open flow ----------
@@ -404,13 +614,16 @@
                 var card = document.getElementById("reveal-card");
                 card.classList.remove("flipped");
                 card.onclick = function () {card.classList.add("flipped");};
-                document.getElementById("reveal-title").textContent = giver + ", tap the card to reveal your person.";
+                document.getElementById("reveal-title").textContent = giver + ", touchez la carte pour découvrir votre destinataire.";
                 document.getElementById("btn-again").onclick = function () {askWho(state);};
             }
 
             // ---------- boot ----------
 
             document.getElementById("btn-create").onclick = createDraw;
+            document.getElementById("btn-excl-add").onclick = addExclusion;
+            document.getElementById("names").addEventListener("input", syncExclUI);
+            syncExclUI();
 
             var state = readState();
             if (state) {
